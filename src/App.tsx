@@ -1,4 +1,4 @@
-import { useEffect, useState, type PointerEvent } from 'react'
+import { useEffect, useState, useRef, type PointerEvent } from 'react'
 import {
   siBootstrap,
   siCss,
@@ -340,6 +340,8 @@ function resetCardTilt(event: PointerEvent<HTMLElement>) {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const cursorDotRef = useRef<HTMLDivElement>(null)
+  const cursorRingRef = useRef<HTMLDivElement>(null)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     const stored = localStorage.getItem('theme')
     if (stored === 'light' || stored === 'dark') return stored
@@ -351,6 +353,64 @@ function App() {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('theme', theme)
   }, [theme])
+
+  useEffect(() => {
+    const fine = window.matchMedia('(pointer: fine)').matches
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!fine || reduce) return
+
+    const dot = cursorDotRef.current
+    const ring = cursorRingRef.current
+    if (!dot || !ring) return
+
+    document.documentElement.classList.add('has-custom-cursor')
+
+    let mouseX = window.innerWidth / 2
+    let mouseY = window.innerHeight / 2
+    let ringX = mouseX
+    let ringY = mouseY
+    let hovering = false
+    let visible = false
+    let frame = 0
+
+    const onMove = (event: globalThis.PointerEvent) => {
+      mouseX = event.clientX
+      mouseY = event.clientY
+      const target = event.target as HTMLElement | null
+      hovering = !!target?.closest('a, button, .focus-card, .process-card, .tech-card, .certification-card, .education-card, .timeline-item')
+      if (!visible) {
+        visible = true
+        dot.style.opacity = '1'
+        ring.style.opacity = '1'
+      }
+    }
+
+    const onLeave = () => {
+      visible = false
+      dot.style.opacity = '0'
+      ring.style.opacity = '0'
+    }
+
+    const tick = () => {
+      ringX += (mouseX - ringX) * 0.14
+      ringY += (mouseY - ringY) * 0.14
+      dot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%, -50%)`
+      ring.style.transform =
+        `translate(${ringX}px, ${ringY}px) translate(-50%, -50%) scale(${hovering ? 1.9 : 1})`
+      frame = window.requestAnimationFrame(tick)
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onLeave)
+    frame = window.requestAnimationFrame(tick)
+
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+      window.cancelAnimationFrame(frame)
+      document.documentElement.classList.remove('has-custom-cursor')
+    }
+  }, [])
 
   useEffect(() => {
     let frame = 0
@@ -423,6 +483,8 @@ function App() {
   return (
     <>
       <div className="scroll-progress" aria-hidden="true" />
+      <div className="cursor-dot" ref={cursorDotRef} aria-hidden="true" />
+      <div className="cursor-ring" ref={cursorRingRef} aria-hidden="true" />
       <div className="depth-orb depth-orb--lime" aria-hidden="true" />
       <div className="depth-orb depth-orb--mint" aria-hidden="true" />
       <div className="depth-orb depth-orb--gold" aria-hidden="true" />
