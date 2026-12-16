@@ -158,6 +158,34 @@ function TechnologyLogo({ technology }: { technology: Technology }) {
   }
 }
 
+const processSteps = [
+  {
+    number: '01',
+    title: 'Understand the ground truth',
+    description:
+      'Map the real workflow first — the data, the people, and the edge cases — before writing a single line.',
+  },
+  {
+    number: '02',
+    title: 'Build small, test hard',
+    description:
+      'Ship in focused increments, verify against real usage, and keep the system predictable at every step.',
+  },
+  {
+    number: '03',
+    title: 'Deploy without drama',
+    description:
+      'Clean handovers, documented data, and calm rollouts — whether it is a store launch or a live website.',
+  },
+  {
+    number: '04',
+    title: 'Support & sharpen',
+    description:
+      'Stay close after launch: monitor, fix, and refine so things keep running long after go-live.',
+    accent: true,
+  },
+]
+
 const experience = [
   {
     role: 'Software Developer',
@@ -312,7 +340,17 @@ function resetCardTilt(event: PointerEvent<HTMLElement>) {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const stored = localStorage.getItem('theme')
+    if (stored === 'light' || stored === 'dark') return stored
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  })
   const closeMenu = () => setMenuOpen(false)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('theme', theme)
+  }, [theme])
 
   useEffect(() => {
     let frame = 0
@@ -323,11 +361,17 @@ function App() {
       frame = window.requestAnimationFrame(() => {
         const scrollableHeight =
           document.documentElement.scrollHeight - window.innerHeight
+        const scrollY = window.scrollY
         const progress =
-          scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0
+          scrollableHeight > 0 ? scrollY / scrollableHeight : 0
 
         document.documentElement.style.setProperty(
           '--page-progress',
+          String(Math.min(progress, 1)),
+        )
+        document.documentElement.style.setProperty('--scroll-y', `${scrollY}px`)
+        document.documentElement.style.setProperty(
+          '--scroll-progress',
           String(Math.min(progress, 1)),
         )
         frame = 0
@@ -365,7 +409,7 @@ function App() {
           }
         })
       },
-      { threshold: 0.14, rootMargin: '0px 0px -36px 0px' },
+      { threshold: 0, rootMargin: '0px 0px -60px 0px' },
     )
 
     targets.forEach((target) => observer.observe(target))
@@ -379,10 +423,23 @@ function App() {
   return (
     <>
       <div className="scroll-progress" aria-hidden="true" />
+      <div className="depth-orb depth-orb--lime" aria-hidden="true" />
+      <div className="depth-orb depth-orb--mint" aria-hidden="true" />
+      <div className="depth-orb depth-orb--gold" aria-hidden="true" />
       <header className="site-header">
         <a className="wordmark" href="#home" aria-label="Sumi Mol S, home" onClick={closeMenu}>
           sumi<span className="wordmark-dot">.</span>
         </a>
+        <button
+          className="theme-toggle"
+          type="button"
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          aria-pressed={theme === 'dark'}
+          title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+          onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
+        >
+          {theme === 'dark' ? '☀' : '☾'}
+        </button>
         <button
           className="menu-toggle"
           type="button"
@@ -402,6 +459,7 @@ function App() {
           aria-label="Main navigation"
         >
           <a href="#work" onClick={closeMenu}>My work</a>
+          <a href="#process" onClick={closeMenu}>Process</a>
           <a href="#skills" onClick={closeMenu}>Skills</a>
           <a href="#experience" onClick={closeMenu}>Experience</a>
           <a className="nav-contact" href="#contact" onClick={closeMenu}>
@@ -411,7 +469,7 @@ function App() {
       </header>
 
       <main>
-        <section className="hero page-width" id="home">
+        <section className="hero page-width depth-scene" id="home">
           <div className="hero-copy scroll-reveal scroll-reveal--left">
             <div className="eyebrow"><span className="status-dot" /> Software developer · Dubai, UAE</div>
             <h1>
@@ -447,7 +505,24 @@ function App() {
           <div className="hero-index"><span>SCROLL A LITTLE</span><span className="index-line" /></div>
         </section>
 
-        <section className="stats-row page-width scroll-reveal" aria-label="Career highlights">
+        <div className="ticker-band depth-scene" aria-hidden="true">
+          <div className="ticker-track">
+            {[0, 1].map((copy) => (
+              <div className="ticker-group" key={copy}>
+                {[
+                  'Retail technology', 'React', 'TypeScript', 'POS systems',
+                  'Data operations', 'Shopify', 'ERP support', 'UI engineering',
+                ].map((word) => (
+                  <span className="ticker-item" key={`${copy}-${word}`}>
+                    {word}<i>✳</i>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <section className="stats-row page-width scroll-reveal scroll-reveal--3d" aria-label="Career highlights">
           <div><strong>5<span>+</span></strong><p>years in software<br />&amp; technology</p></div>
           <div><strong>200<span>+</span></strong><p>retail outlets<br />supported</p></div>
           <div><strong>5</strong><p>GCC markets<br />UAE · Oman · Qatar · Kuwait · KSA</p></div>
@@ -462,7 +537,7 @@ function App() {
             </div>
             <p>Three live projects<br />built for UAE businesses.</p>
           </div>
-          <div className="featured-project-grid">
+          <div className="featured-project-grid depth-scene">
             {featuredProjects.map((project, index) => (
               <a
                 className="featured-project-card scroll-reveal"
@@ -488,6 +563,29 @@ function App() {
           </div>
         </section>
 
+        <section className="process-section page-width" id="process">
+          <div className="section-heading scroll-reveal">
+            <div>
+              <span className="section-kicker">HOW I WORK</span>
+              <h2>From mess to method<span className="heading-period">.</span></h2>
+            </div>
+            <p>A simple, dependable loop<br />behind every project I touch.</p>
+          </div>
+          <div className="process-grid depth-scene">
+            {processSteps.map((step) => (
+              <article
+                className={`process-card scroll-reveal scroll-reveal--3d${step.accent ? ' process-card--accent' : ''}`}
+                key={step.number}
+              >
+                <span className="process-number" aria-hidden="true">{step.number}</span>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
+                <span className="focus-card-rule" />
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section className="work-section page-width" id="focus-areas">
           <div className="section-heading scroll-reveal">
             <div>
@@ -496,7 +594,7 @@ function App() {
             </div>
             <p>Connecting reliable systems,<br />useful data, and good experiences.</p>
           </div>
-          <div className="focus-card-grid">
+          <div className="focus-card-grid depth-scene">
             {focusAreas.map((area) => (
               <article className="focus-card scroll-reveal" key={area.number}>
                 <div className="focus-card-top"><span>{area.number} / 03</span><span aria-hidden="true">{area.mark}</span></div>
@@ -528,7 +626,7 @@ function App() {
                 <a className="text-link" href="#contact">Let&apos;s connect <ArrowIcon diagonal /></a>
               </div>
             </div>
-            <div className="skills-block scroll-reveal">
+            <div className="skills-block scroll-reveal scroll-reveal--3d">
               <div className="skills-heading">
                 <div>
                   <span className="section-kicker">TOOLS &amp; TECHNOLOGIES</span>
@@ -566,7 +664,7 @@ function App() {
             </div>
             <p>Retail technology, data operations,<br />and frontend development.</p>
           </div>
-          <div className="timeline">
+          <div className="timeline depth-scene">
             {experience.map((job, index) => (
               <article
                 className={`timeline-item scroll-reveal${job.current ? ' timeline-item--current' : ''}`}
@@ -597,7 +695,7 @@ function App() {
 
         <section className="credentials-section">
           <div className="credentials-inner page-width">
-            <div className="credential-column education-panel scroll-reveal">
+            <div className="credential-column education-panel scroll-reveal scroll-reveal--3d">
               <div className="credential-heading">
                 <span className="section-kicker">LEARNING &amp; GROWING</span>
                 <h2>Education<span className="heading-period">.</span></h2>
@@ -620,7 +718,7 @@ function App() {
                 ))}
               </div>
             </div>
-            <div className="credential-column certifications-panel scroll-reveal">
+            <div className="credential-column certifications-panel scroll-reveal scroll-reveal--3d">
               <div className="credential-heading">
                 <span className="section-kicker">ALWAYS BUILDING SKILLS</span>
                 <h2>Certifications<span className="heading-period">.</span></h2>
@@ -669,7 +767,7 @@ function App() {
           </div>
         </section>
 
-        <section className="contact-section page-width" id="contact">
+        <section className="contact-section page-width depth-scene" id="contact">
           <div className="contact-topline scroll-reveal"><span>BASED IN DUBAI, UAE</span><span>OPEN TO WHAT&apos;S NEXT <i>↗</i></span></div>
           <h2 className="scroll-reveal">Let&apos;s build<br /><span>something useful.</span></h2>
           <div className="contact-actions scroll-reveal">
