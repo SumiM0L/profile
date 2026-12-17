@@ -69,6 +69,7 @@ const skillGroups = [
     name: 'Frontend & UI',
     technologies: [
       { name: 'React', category: 'Library', icon: siReact },
+      { name: 'Web3', category: 'Emerging tech', mark: 'web3' },
       { name: 'TypeScript', category: 'Language', icon: siTypescript },
       { name: 'JavaScript', category: 'Language', icon: siJavascript },
       { name: 'HTML5', category: 'Markup', icon: siHtml5 },
@@ -146,6 +147,12 @@ function TechnologyLogo({ technology }: { technology: Technology }) {
           <path d="M15 25 12 28a6 6 0 0 1-8-9l7-7a6 6 0 0 1 9 1M25 15l3-3a6 6 0 0 1 8 9l-7 7a6 6 0 0 1-9-1M13 27l14-14" />
         </svg>
       )
+    case 'web3':
+      return (
+        <svg className="tech-vector" aria-hidden="true" viewBox="0 0 40 40" fill="none">
+          <path d="M8 30 20 8l12 22M20 8v12m-8.5 0h17" />
+        </svg>
+      )
     case 'aws':
       return (
         <svg className="tech-vector tech-wordmark" aria-hidden="true" viewBox="0 0 40 40">
@@ -195,10 +202,11 @@ const experience = [
     mark: 'PG',
     current: true,
     details: [
-      'Configure, test, and deploy POS databases for new store launches; maintain product, pricing, and staff data.',
-      'Monitor synchronization and investigate data issues to keep operations accurate across 200+ retail outlets in the GCC.',
+      'Configure, test, and deploy POS databases for new retail store launches across the brand network.',
+      'Manage critical POS data — product catalog, pricing structures, and staff records — with high accuracy.',
+      'Monitor and validate data synchronization processes to keep operations accurate across 150+ retail outlets in the GCC.',
       'Provide L1 support for Microsoft Dynamics NAV and manage staff card issuance and activation.',
-      'Maintain Shopify products, categories, and content with coordinated web and mobile updates.',
+      'Maintain Shopify products, categories, and content with synchronized web and mobile deployments.',
     ],
     brands: 'Gianfranco Ferré · Louis Féraud · Alessandro Dell’Acqua · Pierre Cardin · Balmain · Canali',
   },
@@ -246,6 +254,25 @@ const education = [
   },
 ]
 
+const achievements = [
+  {
+    title: '150+ outlets, 6 countries',
+    detail: 'Managed POS and data operations across UAE, Oman, Qatar, Kuwait, Saudi Arabia, and Bahrain.',
+  },
+  {
+    title: 'End-to-end POS ownership',
+    detail: 'Ran complete POS database operations for multi-brand stores, ensuring seamless daily continuity.',
+  },
+  {
+    title: 'Centralized data control',
+    detail: 'Improved operational efficiency with centralized product, pricing, and inventory data across all outlets.',
+  },
+  {
+    title: 'Distributed technical support',
+    detail: 'Key support point for resolving system and data issues across geographically spread retail locations.',
+  },
+]
+
 const certifications = [
   {
     name: 'Data Visualization with Power BI',
@@ -288,9 +315,10 @@ const certifications = [
     brand: 'tcs',
   },
   {
-    name: 'The Fundamentals of Digital Marketing',
-    issuer: 'Google Digital Garage',
-    issued: 'Issued Jul 2021',
+    name: 'Google Analytics Certification',
+    issuer: 'Google',
+    issued: 'Issued 2024',
+    credentialId: '180189375',
     mark: 'G',
     brand: 'google',
   },
@@ -303,6 +331,46 @@ const certifications = [
     brand: 'linkedin',
   },
 ]
+
+function CountUp({ value, suffix = '', duration = 1400 }: { value: number; suffix?: string; duration?: number }) {
+  const [display, setDisplay] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? value : 0,
+  )
+  const ref = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let frame = 0
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      observer.disconnect()
+      const start = performance.now()
+      const tick = (now: number) => {
+        const progress = Math.min((now - start) / duration, 1)
+        const eased = 1 - Math.pow(1 - progress, 3)
+        setDisplay(Math.round(eased * value))
+        if (progress < 1) frame = requestAnimationFrame(tick)
+      }
+      frame = requestAnimationFrame(tick)
+    }, { threshold: 0.4 })
+
+    observer.observe(node)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [value, duration])
+
+  return (
+    <strong ref={ref}>
+      {display}
+      {suffix && <span>{suffix}</span>}
+    </strong>
+  )
+}
 
 function ArrowIcon({ diagonal = false }: { diagonal?: boolean }) {
   return (
@@ -331,6 +399,8 @@ function handleCardPointerMove(event: PointerEvent<HTMLElement>) {
 
   event.currentTarget.style.setProperty('--tilt-x', `${-y * 5}deg`)
   event.currentTarget.style.setProperty('--tilt-y', `${x * 5}deg`)
+  event.currentTarget.style.setProperty('--spot-x', `${(x + 1) * 50}%`)
+  event.currentTarget.style.setProperty('--spot-y', `${(y + 1) * 50}%`)
 }
 
 function resetCardTilt(event: PointerEvent<HTMLElement>) {
@@ -522,6 +592,7 @@ function App() {
         >
           <a href="#work" onClick={closeMenu}>My work</a>
           <a href="#process" onClick={closeMenu}>Process</a>
+          <a href="#achievements" onClick={closeMenu}>Impact</a>
           <a href="#skills" onClick={closeMenu}>Skills</a>
           <a href="#experience" onClick={closeMenu}>Experience</a>
           <a className="nav-contact" href="#contact" onClick={closeMenu}>
@@ -567,6 +638,31 @@ function App() {
           <div className="hero-index"><span>SCROLL A LITTLE</span><span className="index-line" /></div>
         </section>
 
+        <section className="achievements-section page-width" id="achievements">
+          <div className="section-heading scroll-reveal">
+            <div>
+              <span className="section-kicker">PROUD OF THE NUMBERS</span>
+              <h2>Achievements<span className="heading-period">.</span></h2>
+            </div>
+            <p>Impact across multi-brand retail<br />operations in the GCC.</p>
+          </div>
+          <div className="achievements-grid depth-scene">
+            {achievements.map((item) => (
+              <article
+                className="achievement-card scroll-reveal"
+                key={item.title}
+                onPointerMove={handleCardPointerMove}
+                onPointerLeave={resetCardTilt}
+              >
+                <span className="achievement-mark" aria-hidden="true">✳</span>
+                <h3>{item.title}</h3>
+                <p>{item.detail}</p>
+              </article>
+            ))
+            }
+          </div>
+        </section>
+
         <div className="ticker-band depth-scene" aria-hidden="true">
           <div className="ticker-track">
             {[0, 1].map((copy) => (
@@ -585,9 +681,9 @@ function App() {
         </div>
 
         <section className="stats-row page-width scroll-reveal scroll-reveal--3d" aria-label="Career highlights">
-          <div><strong>5<span>+</span></strong><p>years in software<br />&amp; technology</p></div>
-          <div><strong>200<span>+</span></strong><p>retail outlets<br />supported</p></div>
-          <div><strong>5</strong><p>GCC markets<br />UAE · Oman · Qatar · Kuwait · KSA</p></div>
+          <div><CountUp value={5} suffix="+" /><p>years in software<br />&amp; technology</p></div>
+          <div><CountUp value={150} suffix="+" /><p>retail outlets<br />supported</p></div>
+          <div><CountUp value={6} /><p>GCC markets<br />UAE · Oman · Qatar · Kuwait · KSA · Bahrain</p></div>
           <div className="stats-note">Thoughtful solutions.<br />Dependable operations.</div>
         </section>
 
@@ -597,7 +693,6 @@ function App() {
               <span className="section-kicker">FEATURED WEBSITES</span>
               <h2>Work in the wild<span className="heading-period">.</span></h2>
             </div>
-            <p>Three live projects<br />built for UAE businesses.</p>
           </div>
           <div className="featured-project-grid depth-scene">
             {featuredProjects.map((project, index) => (
@@ -638,6 +733,8 @@ function App() {
               <article
                 className={`process-card scroll-reveal scroll-reveal--3d${step.accent ? ' process-card--accent' : ''}`}
                 key={step.number}
+                onPointerMove={handleCardPointerMove}
+                onPointerLeave={resetCardTilt}
               >
                 <span className="process-number" aria-hidden="true">{step.number}</span>
                 <h3>{step.title}</h3>
@@ -658,7 +755,12 @@ function App() {
           </div>
           <div className="focus-card-grid depth-scene">
             {focusAreas.map((area) => (
-              <article className="focus-card scroll-reveal" key={area.number}>
+              <article
+                className="focus-card scroll-reveal"
+                key={area.number}
+                onPointerMove={handleCardPointerMove}
+                onPointerLeave={resetCardTilt}
+              >
                 <div className="focus-card-top"><span>{area.number} / 03</span><span aria-hidden="true">{area.mark}</span></div>
                 <h3>{area.name}</h3>
                 <p>{area.type}</p>
@@ -731,6 +833,8 @@ function App() {
               <article
                 className={`timeline-item scroll-reveal${job.current ? ' timeline-item--current' : ''}`}
                 key={job.company}
+                onPointerMove={handleCardPointerMove}
+                onPointerLeave={resetCardTilt}
               >
                 <div className="timeline-date">
                   <span className="timeline-index">{String(index + 1).padStart(2, '0')}</span>
@@ -765,7 +869,12 @@ function App() {
               </div>
               <div className="education-list">
                 {education.map((item) => (
-                  <article className="education-card" key={item.abbreviation}>
+                  <article
+                    className="education-card"
+                    key={item.abbreviation}
+                    onPointerMove={handleCardPointerMove}
+                    onPointerLeave={resetCardTilt}
+                  >
                     <div className="education-card-top">
                       <span className="education-mark">{item.abbreviation}</span>
                       <span className="education-level">{item.level}</span>
@@ -796,7 +905,12 @@ function App() {
               </div>
               <ul className="certification-grid">
                 {certifications.map((certification, index) => (
-                  <li className="certification-card" key={`${certification.name}-${certification.issuer}`}>
+                  <li
+                    className="certification-card"
+                    key={`${certification.name}-${certification.issuer}`}
+                    onPointerMove={handleCardPointerMove}
+                    onPointerLeave={resetCardTilt}
+                  >
                     <span className="certification-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                     <span className={`certification-mark certification-mark--${certification.brand}`} aria-hidden="true">
                       {certification.mark}
