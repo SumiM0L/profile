@@ -95,6 +95,8 @@ const skillGroups = [
       { name: 'API Integration', category: 'Development', mark: 'api' },
       { name: 'Git', category: 'Version control', icon: siGit },
       { name: 'AWS', category: 'Cloud workflows', mark: 'aws' },
+      { name: 'Sanity', category: 'Headless CMS', mark: 'sanity' },
+      { name: 'Vercel', category: 'Hosting & deployment', mark: 'vercel' },
     ],
   },
 ]
@@ -151,6 +153,19 @@ function TechnologyLogo({ technology }: { technology: Technology }) {
       return (
         <svg className="tech-vector" aria-hidden="true" viewBox="0 0 40 40" fill="none">
           <path d="M8 30 20 8l12 22M20 8v12m-8.5 0h17" />
+        </svg>
+      )
+    case 'sanity':
+      return (
+        <svg className="tech-vector" aria-hidden="true" viewBox="0 0 40 40" fill="none">
+          <path d="M27 6c0 6.6 9 8.5 9 15.5C36 28 30.6 34 23.5 34S10 28.4 10 21.5C10 15 17 11.5 17 11.5S25 15.4 25 23" />
+          <path d="M31.5 24c0 4.4-3.6 7.5-8 7.5" />
+        </svg>
+      )
+    case 'vercel':
+      return (
+        <svg aria-hidden="true" viewBox="0 0 40 40">
+          <path fill="#1a1a1a" d="M20 7 35 32H5z" />
         </svg>
       )
     case 'aws':
@@ -950,12 +965,14 @@ function App() {
             <a className="contact-button" href="mailto:sumi.ms@outlook.com">
               Email me <ArrowIcon diagonal />
             </a>
-            <a className="contact-detail" href="tel:+971551214761">+971 55 121 4761</a>
             <a className="contact-detail" href="https://www.linkedin.com/in/sumi-mol-s" target="_blank" rel="noreferrer">
               LinkedIn <ArrowIcon diagonal />
             </a>
             <a className="contact-detail" href="https://github.com/SumiM0L" target="_blank" rel="noreferrer">
               GitHub <ArrowIcon diagonal />
+            </a>
+            <a className="contact-detail" href="/resume.pdf" download="Sumi-Mol-S-Resume.pdf">
+              Résumé <ArrowIcon diagonal />
             </a>
           </div>
           <div className="contact-orbit" aria-hidden="true">✳</div>
@@ -969,6 +986,7 @@ function App() {
           <a href="mailto:sumi.ms@outlook.com">Email</a>
           <a href="https://www.linkedin.com/in/sumi-mol-s" target="_blank" rel="noreferrer">LinkedIn <ArrowIcon diagonal /></a>
           <a href="https://github.com/SumiM0L" target="_blank" rel="noreferrer">GitHub <ArrowIcon diagonal /></a>
+          <a href="/resume.pdf" download="Sumi-Mol-S-Resume.pdf">Résumé</a>
         </div>
         <span className="copyright">© 2026 SUMI MOL S</span>
       </footer>

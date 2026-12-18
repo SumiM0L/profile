@@ -10,8 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@sanity/vision": "^7.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
     "simple-icons": "^16.39.0"
   },
   "devDependencies": {
